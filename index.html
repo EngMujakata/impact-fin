@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Impact-Fin Pro</title>
+<style>
+:root{
+  --blue:#0056d2;--blue-dk:#003f9e;--blue-lt:#e8f0fe;--blue-mid:#cddaf8;
+  --green:#00875a;--green-lt:#e3fcef;--amber:#b45309;--amber-lt:#fef3c7;
+  --red:#be123c;--red-lt:#ffe4e6;--slate:#1e293b;--slate-md:#475569;
+  --slate-lt:#94a3b8;--border:#e2e8f0;--bg:#f1f5f9;--white:#fff;
+  --radius:12px;--radius-sm:8px;--sidebar:240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--slate);font-size:14px;line-height:1.5}
+
+/* ─── LOGIN ─── */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--blue-dk) 0%,var(--blue) 60%,#2563eb 100%)}
+.login-card{background:var(--white);border-radius:20px;padding:36px 32px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,56,.3)}
+.login-card .brand{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.login-card .brand .logo{width:40px;height:40px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px}
+.login-card .brand h1{font-size:22px;font-weight:700;color:var(--slate)}
+.login-card h2{font-size:15px;color:var(--slate-md);margin-bottom:20px;font-weight:400}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--slate-md);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;color:var(--slate);background:var(--white);transition:border .2s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;border:none;transition:background .2s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--blue);color:#fff;width:100%}
+.btn-primary:hover{background:var(--blue-dk)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-ghost{background:none;border:1.5px solid var(--border);color:var(--slate-md)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#006644}
+.btn-red{background:var(--red);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.hint{font-size:11px;color:var(--slate-lt);margin-top:16px;text-align:center}
+
+/* ─── APP SHELL ─── */
+#app{display:none}
+#app.active{display:flex;min-height:100vh}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:var(--sidebar);background:var(--blue-dk);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:200;transition:transform .3s}
+.sidebar-brand{padding:20px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px}
+.sidebar-brand .logo{width:34px;height:34px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.sidebar-brand h2{font-size:16px;font-weight:700}
+.sidebar-brand p{font-size:10px;opacity:.6;font-weight:400}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:var(--radius-sm);margin:2px 8px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.75);transition:background .2s,color .2s;border:none;background:none;width:calc(100% - 16px);text-align:left}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.15);color:#fff}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,.1)}
+.user-chip{display:flex;align-items:center;gap:8px;padding:8px;border-radius:var(--radius-sm)}
+.user-avatar{width:32px;height:32px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.user-info{flex:1;min-width:0}
+.user-info strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-info span{font-size:10px;opacity:.6}
+
+/* ─── TOPBAR ─── */
+.topbar{position:fixed;top:0;left:var(--sidebar);right:0;height:56px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;z-index:100;gap:12px}
+.topbar h1{font-size:16px;font-weight:700;color:var(--slate);flex:1}
+.menu-toggle{display:none;background:none;border:none;font-size:20px;cursor:pointer;padding:4px}
+
+/* ─── MAIN ─── */
+.main{margin-left:var(--sidebar);margin-top:56px;padding:20px;flex:1;min-width:0}
+.page{display:none}
+.page.active{display:block}
+
+/* ─── GRID / STATS ─── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--white);border-radius:var(--radius);padding:18px 16px;border:1px solid var(--border)}
+.stat-card .label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--slate-lt)}
+.stat-card .value{font-size:28px;font-weight:800;color:var(--slate);margin-top:2px}
+.stat-card.green .value{color:var(--green)}
+.stat-card.amber .value{color:var(--amber)}
+.stat-card.blue .value{color:var(--blue)}
+
+/* ─── CARDS ─── */
+.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:16px;overflow:hidden}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h3{font-size:14px;font-weight:700;color:var(--slate)}
+.card-body{padding:18px}
+
+/* ─── FORM GRID ─── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:580px){.form-grid{grid-template-columns:1fr}}
+.form-grid .field{margin:0}
+.form-group{margin-bottom:14px}
+
+/* ─── BADGE ─── */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.badge-green{background:var(--green-lt);color:var(--green)}
+.badge-amber{background:var(--amber-lt);color:var(--amber)}
+.badge-red{background:var(--red-lt);color:var(--red)}
+.badge-blue{background:var(--blue-lt);color:var(--blue)}
+
+/* ─── TABLE ─── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th{background:var(--blue-lt);color:var(--blue);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:10px 12px;text-align:left}
+td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--slate)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+
+/* ─── REPAY PANEL ─── */
+.loan-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(max-width:560px){.loan-selector{grid-template-columns:1fr}}
+.loan-option{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px;cursor:pointer;transition:border .2s,background .2s}
+.loan-option:hover{border-color:var(--blue);background:var(--blue-lt)}
+.loan-option.selected{border-color:var(--blue);background:var(--blue-lt)}
+.loan-option .lo-name{font-weight:700;font-size:13px}
+.loan-option .lo-id{font-size:11px;color:var(--slate-lt)}
+.loan-option .lo-balance{font-size:18px;font-weight:800;color:var(--blue);margin-top:2px}
+.loan-option .lo-install{font-size:11px;color:var(--slate-md)}
+
+/* ─── SEARCH ─── */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap input{width:100%;padding:9px 13px 9px 36px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px}
+.search-wrap input:focus{outline:none;border-color:var(--blue)}
+.search-wrap .icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--slate-lt);font-size:15px;pointer-events:none}
+
+/* ─── CALC RESULT ─── */
+.calc-box{background:var(--blue-lt);border:1.5px solid var(--blue-mid);border-radius:var(--radius-sm);padding:14px;margin:12px 0}
+.calc-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+.calc-row strong{color:var(--blue)}
+
+/* ─── COLLATERAL ─── */
+.collateral-section{border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px}
+.collateral-section h4{font-size:12px;font-weight:700;color:var(--slate-md);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px}
+.no-collateral-btn{border:1.5px dashed var(--border);background:var(--bg);color:var(--slate-md);width:100%;padding:9px;border-radius:var(--radius-sm);font-size:13px;cursor:pointer;transition:border .2s,color .2s}
+.no-collateral-btn:hover,.no-collateral-btn.active{border-color:var(--amber);color:var(--amber);background:var(--amber-lt)}
+
+/* ─── APPROVAL ITEM ─── */
+.approval-item{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.approval-item .ai-info{flex:1;min-width:180px}
+.approval-item .ai-id{font-size:11px;color:var(--slate-lt);font-weight:600}
+.approval-item .ai-name{font-size:14px;font-weight:700}
+.approval-item .ai-amount{font-size:20px;font-weight:800;color:var(--blue)}
+
+/* ─── CLIENT CARD ─── */
+.client-item{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border)}
+.client-item:last-child{border-bottom:none}
+.client-avatar{width:36px;height:36px;background:var(--blue-lt);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--blue);flex-shrink:0}
+.client-info strong{display:block;font-size:13px}
+.client-info span{font-size:11px;color:var(--slate-lt)}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--slate);color:#fff;padding:12px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;z-index:9999;opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s;pointer-events:none}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.success{background:var(--green)}
+#toast.error{background:var(--red)}
+
+/* ─── PRINT RECEIPT ─── */
+@media print{
+  .sidebar,.topbar,.no-print,.menu-toggle{display:none!important}
+  .main{margin:0;padding:0}
+  body{background:#fff}
+  .receipt-modal-inner{box-shadow:none!important;border:none!important}
+}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-inner{background:#fff;border-radius:var(--radius);padding:28px;max-width:420px;width:100%;max-height:90vh;overflow-y:auto}
+.receipt{font-family:'Courier New',monospace}
+.receipt h2{text-align:center;font-size:16px;border-bottom:2px dashed #333;padding-bottom:8px;margin-bottom:12px}
+.receipt .r-row{display:flex;justify-content:space-between;padding:3px 0;font-size:13px}
+.receipt .r-divider{border:none;border-top:1px dashed #aaa;margin:8px 0}
+.receipt .r-total{font-size:15px;font-weight:800}
+.receipt .r-footer{text-align:center;margin-top:12px;font-size:11px;color:#666}
+.receipt-id{font-size:11px;color:#aaa;text-align:center;margin-bottom:8px}
+
+/* ─── MOBILE ─── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .topbar{left:0}
+  .main{margin-left:0}
+  .menu-toggle{display:block}
+  .overlay-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:150}
+  .overlay-bg.open{display:block}
+}
+
+/* ─── DIVIDER ─── */
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+<div class="login-card">
+  <div class="brand">
+    <div class="logo">IF</div>
+    <div><h1>Impact-Fin</h1><p style="color:var(--slate-lt);font-size:12px">Microfinance Platform</p></div>
+  </div>
+  <h2>Sign in to continue</h2>
+  <div class="field"><label>Username</label><input id="loginUser" placeholder="Enter username" autocomplete="username"></div>
+  <div class="field"><label>Password</label><input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password"></div>
+  <button class="btn btn-primary" onclick="login()">Sign In</button>
+  <p class="hint">admin / admin123 &nbsp;·&nbsp; officer / officer123</p>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="overlay-bg" id="overlayBg" onclick="closeSidebar()"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">IF</div>
+      <div><h2>Impact-Fin</h2><p>Pro</p></div>
+    </div>
+    <button class="nav-item active" onclick="page('dash',this)" data-icon="📊"><span class="nav-icon">📊</span>Dashboard</button>
+    <button class="nav-item" onclick="page('clients',this)"><span class="nav-icon">👥</span>Clients</button>
+    <button class="nav-item" onclick="page('loans',this)"><span class="nav-icon">💼</span>Loans</button>
+    <button class="nav-item" onclick="page('repay',this)"><span class="nav-icon">💳</span>Repayments</button>
+    <button class="nav-item" onclick="page('approvals',this)"><span class="nav-icon">✅</span>Approvals</button>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="uAvatar">A</div>
+        <div class="user-info"><strong id="uName">Admin</strong><span id="uRole">Administrator</span></div>
+      </div>
+      <button class="nav-item" style="margin-top:8px" onclick="location.reload()"><span class="nav-icon">🚪</span>Logout</button>
+    </div>
+  </nav>
+
+  <div class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <h1 id="pageTitle">Dashboard</h1>
+  </div>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="dash">
+      <div class="stats-grid">
+        <div class="stat-card blue"><div class="label">Total Clients</div><div class="value" id="cCount">0</div></div>
+        <div class="stat-card green"><div class="label">Active Loans</div><div class="value" id="lCount">0</div></div>
+        <div class="stat-card amber"><div class="label">Pending Approval</div><div class="value" id="pCount">0</div></div>
+        <div class="stat-card"><div class="label">Total Portfolio</div><div class="value" id="portfolioVal">$0</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Recent Loans</h3></div>
+        <div class="card-body" id="recentLoans"><p style="color:var(--slate-lt);font-size:13px">No loans yet.</p></div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="page" id="clients">
+      <div class="card">
+        <div class="card-header"><h3>Register New Client</h3></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field"><label>Full Name *</label><input id="cname" placeholder="e.g. Tendai Moyo"></div>
+            <div class="field"><label>Date of Birth *</label><input id="cdob" type="date"></div>
+            <div class="field"><label>Phone *</label><input id="cphone" placeholder="+263 7X XXX XXXX"></div>
+            <div class="field"><label>National ID</label><input id="cnid" placeholder="ID Number"></div>
+          </div>
+          <div class="field" style="margin-top:10px"><label>Address</label><textarea id="caddress" rows="2" placeholder="Physical address"></textarea></div>
+          <button class="btn btn-primary" style="width:auto;margin-top:6px" onclick="addClient()">Save Client</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Client Directory</h3></div>
+        <div class="card-body">
+          <div class="search-wrap"><span class="icon">🔍</span><input id="clientSearch" placeholder="Search clients…" oninput="renderClients()"></div>
+          <div id="clientsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOANS -->
+    <div class="page" id="loans">
+      <div class="card">
+        <div class="card-header"><h3>New Loan Application</h3></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field"><label>Client *</label><select id="loanClient"><option value="">Select Client</option></select></div>
+            <div class="field"><label>Loan Amount *</label><input id="loanAmount" type="number" placeholder="0.00" min="1"></div>
+            <div class="field"><label>Tenure</label>
+              <select id="tenure">
+                <option value="1:week">1 Week</option>
+                <option value="2:week">2 Weeks</option>
+                <option value="1:month">1 Month</option>
+                <option value="3:month">3 Months</option>
+                <option value="6:month">6 Months</option>
+                <option value="12:month">1 Year</option>
+                <option value="24:month">2 Years</option>
+              </select>
+            </div>
+            <div class="field"><label>Interest Rate (%)</label><input id="loanRate" type="number" value="5" min="0" max="100"></div>
+          </div>
+
+          <!-- Collateral -->
+          <div class="collateral-section" id="collateralSection">
+            <h4>Collateral Offered</h4>
+            <div class="form-grid" id="collateralFields">
+              <div class="field"><label>Item Description</label><input id="collateralDesc" placeholder="e.g. Motor vehicle, TV set…"></div>
+              <div class="field"><label>Estimated Value</label><input id="collateralValue" type="number" placeholder="0.00"></div>
+            </div>
+            <button class="no-collateral-btn" id="noCollateralBtn" onclick="toggleNoCollateral()">🚫 No Collateral</button>
+          </div>
+
+          <button class="btn btn-ghost btn-sm" onclick="previewLoan()">Calculate Schedule</button>
+          <div id="calc"></div>
+          <button class="btn btn-primary" style="width:auto;margin-top:10px" onclick="saveLoan()">Submit Loan Application</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>All Loans</h3></div>
+        <div class="card-body">
+          <div class="search-wrap"><span class="icon">🔍</span><input id="loanSearch" placeholder="Search loans…" oninput="renderLoanTable()"></div>
+          <div class="table-wrap" id="loanTable"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPAYMENTS -->
+    <div class="page" id="repay">
+      <div class="card">
+        <div class="card-header"><h3>Record Repayment</h3></div>
+        <div class="card-body">
+          <div class="search-wrap">
+            <span class="icon">🔍</span>
+            <input id="repaySearch" placeholder="Search by client name or loan ID…" oninput="renderRepayList()">
+          </div>
+          <div id="repayLoanList" style="margin-bottom:14px"></div>
+          <div id="repayDetail" style="display:none">
+            <div class="calc-box" id="selectedLoanInfo"></div>
+            <div class="field" style="margin-top:12px"><label>Amount Paid *</label><input id="repayAmount" type="number" placeholder="0.00" min="1"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn btn-green" onclick="makePayment()">Submit Payment</button>
+              <button class="btn btn-ghost btn-sm" onclick="clearRepaySelection()">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Payment History</h3></div>
+        <div class="card-body"><div class="table-wrap" id="repayHistory"></div></div>
+      </div>
+    </div>
+
+    <!-- APPROVALS -->
+    <div class="page" id="approvals">
+      <div class="card">
+        <div class="card-header"><h3>Pending Approvals</h3></div>
+        <div class="card-body" id="approvalList"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal-inner" id="receiptInner">
+    <div class="receipt" id="receiptContent"></div>
+    <hr class="divider no-print">
+    <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+      <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print Receipt</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeReceipt()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── DB ───────────────────────────────────────────────
+let db, currentUser, tempLoan={}, selectedRepayId=null;
+let paymentHistory=[];
+
+const openDB = () => new Promise((res,rej)=>{
+  const r = indexedDB.open("ImpactFinProV3",2);
+  r.onupgradeneeded = e => {
+    const d = e.target.result;
+    if(!d.objectStoreNames.contains("users")) d.createObjectStore("users",{keyPath:"id",autoIncrement:true});
+    if(!d.objectStoreNames.contains("clients")){
+      const cs=d.createObjectStore("clients",{keyPath:"id",autoIncrement:true});
+      cs.createIndex("phone","phone",{unique:true});
+    }
+    if(!d.objectStoreNames.contains("loans")) d.createObjectStore("loans",{keyPath:"id",autoIncrement:true});
+    if(!d.objectStoreNames.contains("payments")) d.createObjectStore("payments",{keyPath:"id",autoIncrement:true});
+  };
+  r.onsuccess = e => { db=e.target.result; res(db); };
+  r.onerror = rej;
+});
+
+const tx = (store,mode)=>db.transaction(store,mode).objectStore(store);
+const getAll = store => new Promise(r=>tx(store,"readonly").getAll().onsuccess=e=>r(e.target.result));
+const addRec = (store,rec)=> new Promise(r=>{const t=db.transaction(store,"readwrite");t.objectStore(store).add(rec);t.oncomplete=()=>r();});
+const putRec = (store,rec)=> new Promise(r=>{const t=db.transaction(store,"readwrite");t.objectStore(store).put(rec);t.oncomplete=()=>r();});
+const getRec = (store,id)=> new Promise(r=>tx(store,"readonly").get(id).onsuccess=e=>r(e.target.result));
+
+// ─── SEED USERS ───────────────────────────────────────
+async function seedUsers(){
+  const users = await getAll("users");
+  if(users.length===0){
+    await addRec("users",{username:"admin",password:"admin123",role:"admin"});
+    await addRec("users",{username:"officer",password:"officer123",role:"officer"});
+  }
+}
+
+// ─── LOGIN ─────────────────────────────────────────────
+async function login(){
+  const users = await getAll("users");
+  const u = users.find(x=>x.username===loginUser.value && x.password===loginPass.value);
+  if(!u) return toast("Invalid username or password","error");
+  currentUser = u;
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("app").classList.add("active");
+  document.getElementById("uAvatar").textContent = u.username[0].toUpperCase();
+  document.getElementById("uName").textContent = u.username;
+  document.getElementById("uRole").textContent = u.role==="admin"?"Administrator":"Loan Officer";
+  load();
+}
+
+// ─── NAVIGATION ───────────────────────────────────────
+const pageTitles={dash:"Dashboard",clients:"Clients",loans:"Loans",repay:"Repayments",approvals:"Approvals"};
+function page(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(btn) btn.classList.add("active");
+  document.getElementById("pageTitle").textContent=pageTitles[id]||id;
+  closeSidebar();
+  if(id==="repay") renderRepayList();
+}
+
+function toggleSidebar(){
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlayBg").classList.toggle("open");
+}
+function closeSidebar(){
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlayBg").classList.remove("open");
+}
+
+// ─── CLIENT ID HELPER ─────────────────────────────────
+function clientCode(id){ return "CL"+String(id).padStart(4,"0"); }
+function loanCode(id){ return "LN"+String(id).padStart(5,"0"); }
+
+// ─── ADD CLIENT (dedup by phone) ──────────────────────
+async function addClient(){
+  const name=cname.value.trim(),dob=cdob.value,phone=cphone.value.trim(),
+        nid=cnid.value.trim(),address=caddress.value.trim();
+  if(!name||!phone) return toast("Name and Phone are required","error");
+  const clients = await getAll("clients");
+  if(clients.find(c=>c.phone===phone)) return toast("A client with this phone already exists","error");
+  await addRec("clients",{name,dob,phone,nid,address,createdAt:Date.now()});
+  cname.value=cdob.value=cphone.value=cnid.value=caddress.value="";
+  toast("Client saved successfully","success");
+  load();
+}
+
+// ─── RENDER CLIENTS ───────────────────────────────────
+async function renderClients(){
+  const clients = await getAll("clients");
+  const q=(clientSearch.value||"").toLowerCase();
+  const filtered=clients.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q)||(c.nid||"").includes(q));
+  if(!filtered.length){
+    clientsList.innerHTML=`<p style="color:var(--slate-lt);font-size:13px;padding:8px 0">No clients found.</p>`;return;
+  }
+  clientsList.innerHTML=filtered.map(c=>`
+    <div class="client-item">
+      <div class="client-avatar">${c.name[0]}</div>
+      <div class="client-info">
+        <strong>${c.name} <span style="color:var(--slate-lt);font-weight:400">${clientCode(c.id)}</span></strong>
+        <span>📞 ${c.phone} ${c.dob?`· DOB: ${c.dob}`:""}${c.address?` · ${c.address}`:""}</span>
+      </div>
+    </div>`).join("");
+}
+
+// ─── COLLATERAL TOGGLE ────────────────────────────────
+let noCollateral=false;
+function toggleNoCollateral(){
+  noCollateral=!noCollateral;
+  const btn=document.getElementById("noCollateralBtn");
+  const fields=document.getElementById("collateralFields");
+  if(noCollateral){
+    btn.classList.add("active");
+    btn.textContent="✓ No Collateral (click to undo)";
+    fields.style.display="none";
+    document.getElementById("collateralDesc").value="";
+    document.getElementById("collateralValue").value="";
+  } else {
+    btn.classList.remove("active");
+    btn.textContent="🚫 No Collateral";
+    fields.style.display="grid";
+  }
+}
+
+// ─── LOAN PREVIEW ─────────────────────────────────────
+function previewLoan(){
+  const amount=parseFloat(loanAmount.value||0);
+  const rate=parseFloat(loanRate.value||5)/100;
+  const [periods,unit]=tenure.value.split(":");
+  const p=parseInt(periods);
+  if(!amount||!p) return toast("Enter amount and tenure","error");
+  const interest=amount*rate;
+  const total=amount+interest;
+  const installment=(total/p).toFixed(2);
+  tempLoan={amount,interest,total,periods:p,unit,installment,rate:parseFloat(loanRate.value||5)};
+  document.getElementById("calc").innerHTML=`
+    <div class="calc-box">
+      <div class="calc-row"><span>Principal</span><strong>$${amount.toFixed(2)}</strong></div>
+      <div class="calc-row"><span>Interest (${loanRate.value}% flat)</span><strong>$${interest.toFixed(2)}</strong></div>
+      <div class="calc-row"><span>Total Repayable</span><strong>$${total.toFixed(2)}</strong></div>
+      <div class="calc-row"><span>Installment × ${p} ${unit}(s)</span><strong>$${installment}</strong></div>
+    </div>`;
+}
+
+// ─── SAVE LOAN (dedup by client+amount check) ─────────
+async function saveLoan(){
+  if(!loanClient.value) return toast("Select a client","error");
+  if(!tempLoan.amount) return toast("Calculate the schedule first","error");
+  let status="PENDING";
+  if(currentUser.role==="admin"||(currentUser.role==="officer"&&tempLoan.amount<=50)) status="APPROVED";
+  const collateral=noCollateral?{type:"none"}:{
+    description:document.getElementById("collateralDesc").value.trim()||"",
+    value:parseFloat(document.getElementById("collateralValue").value||0)
+  };
+  const loan={
+    clientId:parseInt(loanClient.value),
+    amount:tempLoan.amount,interest:tempLoan.interest,
+    total:tempLoan.total,balance:tempLoan.total,
+    periods:tempLoan.periods,unit:tempLoan.unit,
+    remainingPeriods:tempLoan.periods,
+    installment:tempLoan.installment,
+    rate:tempLoan.rate,paid:0,status,
+    collateral,createdAt:Date.now()
+  };
+  await addRec("loans",loan);
+  tempLoan={};
+  document.getElementById("calc").innerHTML="";
+  noCollateral=false;
+  document.getElementById("noCollateralBtn").classList.remove("active");
+  document.getElementById("noCollateralBtn").textContent="🚫 No Collateral";
+  document.getElementById("collateralFields").style.display="grid";
+  toast("Loan application submitted","success");
+  load();
+}
+
+// ─── RENDER LOAN TABLE ────────────────────────────────
+async function renderLoanTable(){
+  const [loans,clients]=await Promise.all([getAll("loans"),getAll("clients")]);
+  const q=(document.getElementById("loanSearch").value||"").toLowerCase();
+  const clientMap=Object.fromEntries(clients.map(c=>[c.id,c]));
+  const filtered=loans.filter(l=>{
+    const c=clientMap[l.clientId];
+    return !q||loanCode(l.id).toLowerCase().includes(q)||(c&&c.name.toLowerCase().includes(q));
+  });
+  if(!filtered.length){loanTable.innerHTML=`<p style="color:var(--slate-lt);font-size:13px">No loans found.</p>`;return;}
+  loanTable.innerHTML=`<table>
+    <tr><th>Loan ID</th><th>Client</th><th>Amount</th><th>Balance</th><th>Installment</th><th>Status</th><th>Collateral</th></tr>
+    ${filtered.map(l=>{
+      const c=clientMap[l.clientId];
+      const badge=l.status==="APPROVED"?"badge-green":l.status==="PENDING"?"badge-amber":"badge-red";
+      const col=l.collateral?.type==="none"?"None":l.collateral?.description||"—";
+      return `<tr>
+        <td><strong>${loanCode(l.id)}</strong></td>
+        <td>${c?`${c.name}<br><small style="color:var(--slate-lt)">${clientCode(c.id)}</small>`:"Unknown"}</td>
+        <td>$${l.amount.toFixed(2)}</td>
+        <td>$${parseFloat(l.balance).toFixed(2)}</td>
+        <td>$${l.installment}</td>
+        <td><span class="badge ${badge}">${l.status}</span></td>
+        <td style="font-size:12px;color:var(--slate-md)">${col}</td>
+      </tr>`;}).join("")}
+  </table>`;
+}
+
+// ─── REPAY: RENDER LIST ───────────────────────────────
+async function renderRepayList(){
+  const [loans,clients]=await Promise.all([getAll("loans"),getAll("clients")]);
+  const clientMap=Object.fromEntries(clients.map(c=>[c.id,c]));
+  const q=(document.getElementById("repaySearch").value||"").toLowerCase();
+  const active=loans.filter(l=>l.status==="APPROVED"&&parseFloat(l.balance)>0);
+  const filtered=active.filter(l=>{
+    if(!q) return true;
+    const c=clientMap[l.clientId];
+    return loanCode(l.id).toLowerCase().includes(q)||(c&&c.name.toLowerCase().includes(q));
+  });
+  if(!filtered.length){
+    document.getElementById("repayLoanList").innerHTML=`<p style="color:var(--slate-lt);font-size:13px">No active loans found.</p>`;
+    return;
+  }
+  document.getElementById("repayLoanList").innerHTML=`<div class="loan-selector">${filtered.map(l=>{
+    const c=clientMap[l.clientId];
+    return `<div class="loan-option${selectedRepayId===l.id?" selected":""}" onclick="selectLoan(${l.id})">
+      <div class="lo-id">${loanCode(l.id)}</div>
+      <div class="lo-name">${c?c.name:"Unknown Client"}</div>
+      <div class="lo-balance">$${parseFloat(l.balance).toFixed(2)}</div>
+      <div class="lo-install">Installment: $${l.installment} / ${l.unit||"period"}</div>
+    </div>`;}).join("")}</div>`;
+}
+
+async function selectLoan(id){
+  selectedRepayId=id;
+  const loan=await getRec("loans",id);
+  const clients=await getAll("clients");
+  const c=clients.find(x=>x.id===loan.clientId);
+  document.getElementById("selectedLoanInfo").innerHTML=`
+    <div class="calc-row"><span>Loan</span><strong>${loanCode(loan.id)}</strong></div>
+    <div class="calc-row"><span>Client</span><strong>${c?c.name:"Unknown"}</strong></div>
+    <div class="calc-row"><span>Outstanding Balance</span><strong>$${parseFloat(loan.balance).toFixed(2)}</strong></div>
+    <div class="calc-row"><span>Installment Due</span><strong>$${loan.installment}</strong></div>
+    <div class="calc-row"><span>Remaining Periods</span><strong>${loan.remainingPeriods} of ${loan.periods}</strong></div>
+  `;
+  document.getElementById("repayDetail").style.display="block";
+  document.getElementById("repayAmount").value=loan.installment;
+  renderRepayList();
+}
+
+function clearRepaySelection(){
+  selectedRepayId=null;
+  document.getElementById("repayDetail").style.display="none";
+  document.getElementById("repayAmount").value="";
+  renderRepayList();
+}
+
+async function makePayment(){
+  if(!selectedRepayId) return toast("Select a loan first","error");
+  const amount=parseFloat(document.getElementById("repayAmount").value||0);
+  if(!amount||amount<=0) return toast("Enter payment amount","error");
+  const loan=await getRec("loans",selectedRepayId);
+  if(!loan) return toast("Loan not found","error");
+
+  const prevBalance=parseFloat(loan.balance);
+  loan.paid+=amount;
+  loan.balance=Math.max(0,loan.total-loan.paid);
+  if(loan.remainingPeriods>0) loan.remainingPeriods--;
+  if(loan.remainingPeriods>0) loan.installment=(loan.balance/loan.remainingPeriods).toFixed(2);
+  if(loan.balance<=0) loan.status="CLOSED";
+
+  await putRec("loans",loan);
+
+  const payRec={
+    loanId:loan.id,clientId:loan.clientId,
+    amount,prevBalance,newBalance:loan.balance,
+    date:Date.now()
+  };
+  await addRec("payments",payRec);
+
+  // Show receipt
+  const clients=await getAll("clients");
+  const c=clients.find(x=>x.id===loan.clientId);
+  showReceipt("repayment",{loan,payment:payRec,client:c,amount,prevBalance});
+
+  selectedRepayId=null;
+  document.getElementById("repayDetail").style.display="none";
+  document.getElementById("repayAmount").value="";
+  toast("Payment recorded","success");
+  load();
+}
+
+// ─── APPROVAL ─────────────────────────────────────────
+async function approve(id){
+  if(currentUser.role!=="admin") return toast("Only admin can approve","error");
+  const loan=await getRec("loans",id);
+  loan.status="APPROVED";
+  await putRec("loans",loan);
+  const clients=await getAll("clients");
+  const c=clients.find(x=>x.id===loan.clientId);
+  showReceipt("approval",{loan,client:c});
+  toast("Loan approved","success");
+  load();
+}
+
+// ─── RECEIPTS ─────────────────────────────────────────
+function showReceipt(type,data){
+  const now=new Date();
+  const dateStr=now.toLocaleString();
+  let html="";
+  if(type==="approval"){
+    const {loan,client}=data;
+    html=`
+      <h2>Impact-Fin Pro</h2>
+      <div class="receipt-id">LOAN APPROVAL RECEIPT</div>
+      <hr class="r-divider">
+      <div class="r-row"><span>Receipt Date</span><span>${dateStr}</span></div>
+      <div class="r-row"><span>Loan ID</span><span>${loanCode(loan.id)}</span></div>
+      <div class="r-row"><span>Client</span><span>${client?client.name:"Unknown"}</span></div>
+      <div class="r-row"><span>Client ID</span><span>${client?clientCode(client.id):"—"}</span></div>
+      ${client?.phone?`<div class="r-row"><span>Phone</span><span>${client.phone}</span></div>`:""}
+      <hr class="r-divider">
+      <div class="r-row"><span>Principal</span><span>$${parseFloat(loan.amount).toFixed(2)}</span></div>
+      <div class="r-row"><span>Interest Rate</span><span>${loan.rate||5}%</span></div>
+      <div class="r-row"><span>Interest Amount</span><span>$${parseFloat(loan.interest).toFixed(2)}</span></div>
+      <div class="r-row r-total"><span>Total Repayable</span><span>$${parseFloat(loan.total).toFixed(2)}</span></div>
+      <hr class="r-divider">
+      <div class="r-row"><span>Tenure</span><span>${loan.periods} ${loan.unit||"period"}(s)</span></div>
+      <div class="r-row"><span>Installment</span><span>$${loan.installment} / ${loan.unit||"period"}</span></div>
+      <div class="r-row"><span>Collateral</span><span>${loan.collateral?.type==="none"?"None":loan.collateral?.description||"—"}</span></div>
+      <hr class="r-divider">
+      <div class="r-row"><span>Status</span><span><strong>APPROVED ✓</strong></span></div>
+      <div class="r-row"><span>Approved By</span><span>${currentUser.username}</span></div>
+      <div class="r-footer">Thank you for choosing Impact-Fin<br>Keep this receipt for your records</div>`;
+  } else {
+    const {loan,payment,client,amount,prevBalance}=data;
+    html=`
+      <h2>Impact-Fin Pro</h2>
+      <div class="receipt-id">PAYMENT RECEIPT</div>
+      <hr class="r-divider">
+      <div class="r-row"><span>Date</span><span>${dateStr}</span></div>
+      <div class="r-row"><span>Loan ID</span><span>${loanCode(loan.id)}</span></div>
+      <div class="r-row"><span>Client</span><span>${client?client.name:"Unknown"}</span></div>
+      <div class="r-row"><span>Client ID</span><span>${client?clientCode(client.id):"—"}</span></div>
+      ${client?.phone?`<div class="r-row"><span>Phone</span><span>${client.phone}</span></div>`:""}
+      <hr class="r-divider">
+      <div class="r-row"><span>Balance Before</span><span>$${parseFloat(prevBalance).toFixed(2)}</span></div>
+      <div class="r-row r-total"><span>Amount Paid</span><span>$${parseFloat(amount).toFixed(2)}</span></div>
+      <div class="r-row"><span>Balance After</span><span>$${parseFloat(loan.balance).toFixed(2)}</span></div>
+      <div class="r-row"><span>Remaining Periods</span><span>${loan.remainingPeriods}</span></div>
+      ${loan.balance<=0?`<div class="r-row"><span>Status</span><span><strong>FULLY PAID ✓</strong></span></div>`:`<div class="r-row"><span>Next Installment</span><span>$${loan.installment}</span></div>`}
+      <hr class="r-divider">
+      <div class="r-row"><span>Received By</span><span>${currentUser.username}</span></div>
+      <div class="r-footer">Thank you for your payment<br>Impact-Fin — Empowering Communities</div>`;
+  }
+  document.getElementById("receiptContent").innerHTML=html;
+  document.getElementById("receiptModal").classList.add("open");
+}
+
+function closeReceipt(){ document.getElementById("receiptModal").classList.remove("open"); }
+
+// ─── LOAD / RENDER ALL ────────────────────────────────
+async function load(){
+  const [clients,loans,payments]=await Promise.all([getAll("clients"),getAll("loans"),getAll("payments")]);
+  const clientMap=Object.fromEntries(clients.map(c=>[c.id,c]));
+
+  // Stats
+  document.getElementById("cCount").textContent=clients.length;
+  document.getElementById("lCount").textContent=loans.filter(l=>l.status==="APPROVED").length;
+  document.getElementById("pCount").textContent=loans.filter(l=>l.status==="PENDING").length;
+  const portfolio=loans.filter(l=>l.status==="APPROVED").reduce((s,l)=>s+parseFloat(l.balance),0);
+  document.getElementById("portfolioVal").textContent="$"+portfolio.toFixed(0);
+
+  // Client dropdown
+  const lc=document.getElementById("loanClient");
+  const prev=lc.value;
+  lc.innerHTML=`<option value="">Select Client</option>`+clients.map(c=>`<option value="${c.id}">${c.name} (${clientCode(c.id)})</option>`).join("");
+  if(prev) lc.value=prev;
+
+  // Recent loans on dash
+  const recent=loans.slice(-5).reverse();
+  document.getElementById("recentLoans").innerHTML=recent.length?`<div class="table-wrap"><table>
+    <tr><th>Loan ID</th><th>Client</th><th>Amount</th><th>Balance</th><th>Status</th></tr>
+    ${recent.map(l=>{
+      const c=clientMap[l.clientId];
+      const badge=l.status==="APPROVED"?"badge-green":l.status==="PENDING"?"badge-amber":"badge-red";
+      return `<tr><td>${loanCode(l.id)}</td><td>${c?c.name:"?"}</td><td>$${parseFloat(l.amount).toFixed(2)}</td><td>$${parseFloat(l.balance).toFixed(2)}</td><td><span class="badge ${badge}">${l.status}</span></td></tr>`;
+    }).join("")}
+  </table></div>`:`<p style="color:var(--slate-lt);font-size:13px">No loans yet.</p>`;
+
+  // Clients list
+  renderClients();
+
+  // Loan table
+  renderLoanTable();
+
+  // Repay list
+  renderRepayList();
+
+  // Payment history
+  const ph=payments.slice(-20).reverse();
+  document.getElementById("repayHistory").innerHTML=ph.length?`<table>
+    <tr><th>Date</th><th>Loan ID</th><th>Client</th><th>Paid</th><th>Balance After</th></tr>
+    ${ph.map(p=>{const c=clientMap[p.clientId];return `<tr><td>${new Date(p.date).toLocaleDateString()}</td><td>${loanCode(p.loanId)}</td><td>${c?c.name:"?"}</td><td>$${parseFloat(p.amount).toFixed(2)}</td><td>$${parseFloat(p.newBalance).toFixed(2)}</td></tr>`;}).join("")}
+  </table>`:`<p style="color:var(--slate-lt);font-size:13px">No payments yet.</p>`;
+
+  // Approvals
+  const pending=loans.filter(l=>l.status==="PENDING");
+  document.getElementById("approvalList").innerHTML=pending.length?pending.map(l=>{
+    const c=clientMap[l.clientId];
+    return `<div class="approval-item">
+      <div class="ai-info">
+        <div class="ai-id">${loanCode(l.id)} · ${c?clientCode(c.id):"—"}</div>
+        <div class="ai-name">${c?c.name:"Unknown Client"}</div>
+        <div class="ai-amount">$${parseFloat(l.amount).toFixed(2)}</div>
+        <div style="font-size:11px;color:var(--slate-lt);margin-top:2px">Tenure: ${l.periods} ${l.unit}(s) · Collateral: ${l.collateral?.type==="none"?"None":l.collateral?.description||"—"}</div>
+      </div>
+      ${currentUser.role==="admin"?`<button class="btn btn-green btn-sm" onclick="approve(${l.id})">✓ Approve</button>`:`<span class="badge badge-amber">Awaiting Admin</span>`}
+    </div>`;}).join("") : `<p style="color:var(--slate-lt);font-size:13px">No pending loans. ✓</p>`;
+}
+
+// ─── TOAST ────────────────────────────────────────────
+function toast(msg,type=""){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.className="show"+(type?" "+type:"");
+  setTimeout(()=>t.className="",3000);
+}
+
+// ─── INIT ─────────────────────────────────────────────
+openDB().then(()=>seedUsers());
+
+// Enter key on login
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&document.getElementById("loginPage").style.display!=="none") login();
+});
+</script>
+</body>
+</html>
